@@ -25,6 +25,7 @@ use App\Http\Controllers\PeriodController;
 use App\Http\Controllers\PDController;
 use App\Http\Controllers\PreventiveMedicalMeasureTypeController;
 use App\Http\Controllers\UserRoleController;
+use App\Http\Controllers\FerzlAccountReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -73,6 +74,9 @@ Route::group(array('prefix' => 'v1'), function()
         Route::apiResource('file.sign', FileFileSignController::class);
         Route::apiResource('displist.entries', DispListEntriesController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('dnlist.entries', DnListEntriesController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('ferzl-account', [FerzlAccountReportController::class, 'status']);
+        Route::post('ferzl-account', [FerzlAccountReportController::class, 'store']);
+        Route::get('ferzl-account/summary', [FerzlAccountReportController::class, 'summary']);
     });
 
     /*
