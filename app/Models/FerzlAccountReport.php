@@ -11,7 +11,9 @@ class FerzlAccountReport extends Model
     protected $fillable = [
         'organization_id',
         'is_received',
+        'not_received_reason',
         'received_at',
+        'has_access',
         'responsible_phone',
         'note',
         'reported_by_user_id',
@@ -19,6 +21,7 @@ class FerzlAccountReport extends Model
 
     protected $casts = [
         'is_received' => 'boolean',
+        'has_access' => 'boolean',
         'received_at' => 'date:Y-m-d',
     ];
 

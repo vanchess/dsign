@@ -38,7 +38,7 @@ class FerzlAccountReportController extends Controller
 
         return response()->json([
             'scope' => 'medical_organization',
-            'needs_prompt' => !$report || !$report->is_received,
+            'needs_prompt' => !$report || !$report->is_received || is_null($report->has_access),
             'report' => $this->reportPayload($report),
         ]);
     }
@@ -58,7 +58,9 @@ class FerzlAccountReportController extends Controller
 
         $validator = Validator::make($request->all(), [
             'is_received' => 'required|boolean',
+            'not_received_reason' => 'nullable|string|max:2000',
             'received_at' => 'nullable|date|before_or_equal:today',
+            'has_access' => 'required|boolean',
             'responsible_phone' => 'required|string|max:64',
             'note' => 'nullable|string|max:2000',
         ]);
@@ -68,6 +70,13 @@ class FerzlAccountReportController extends Controller
                 $validator->errors()->add(
                     'received_at',
                     'Укажите дату получения учетной записи.'
+                );
+            }
+
+            if (!$request->boolean('is_received') && !$request->filled('not_received_reason')) {
+                $validator->errors()->add(
+                    'not_received_reason',
+                    'Укажите причину, по которой учетная запись не получена.'
                 );
             }
         });
@@ -86,7 +95,11 @@ class FerzlAccountReportController extends Controller
             ['organization_id' => $user->organization_id],
             [
                 'is_received' => $isReceived,
+                'not_received_reason' => $isReceived
+                    ? null
+                    : trim($validated['not_received_reason']),
                 'received_at' => $isReceived ? $validated['received_at'] : null,
+                'has_access' => (bool) $validated['has_access'],
                 'responsible_phone' => trim($validated['responsible_phone']),
                 'note' => isset($validated['note']) ? trim($validated['note']) : null,
                 'reported_by_user_id' => $user->id,
@@ -135,9 +148,11 @@ class FerzlAccountReportController extends Controller
                 'organization_name' => $organization->name,
                 'organization_short_name' => $organization->short_name,
                 'is_received' => $report ? $report->is_received : null,
+                'not_received_reason' => $report ? $report->not_received_reason : null,
                 'received_at' => $report && $report->received_at
                     ? $report->received_at->format('Y-m-d')
                     : null,
+                'has_access' => $report ? $report->has_access : null,
                 'responsible_phone' => $report ? $report->responsible_phone : null,
                 'note' => $report ? $report->note : null,
                 'reported_by' => $report
@@ -160,9 +175,11 @@ class FerzlAccountReportController extends Controller
 
         return [
             'is_received' => $report->is_received,
+            'not_received_reason' => $report->not_received_reason,
             'received_at' => $report->received_at
                 ? $report->received_at->format('Y-m-d')
                 : null,
+            'has_access' => $report->has_access,
             'responsible_phone' => $report->responsible_phone,
             'note' => $report->note,
             'updated_at' => $report->updated_at
