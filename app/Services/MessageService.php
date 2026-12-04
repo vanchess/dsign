@@ -164,7 +164,7 @@ class MessageController extends Controller
         $peo = [67, 71, 72, 73, 89];
         $mtr = [90, 91, 281];
         $omszpz = [85, 84, 86];
-        $leadership = [11, 88];
+        $leadership = [88];
         $accountant = [134];
         // Для счетов
         if ($request->type == 'bill') {
